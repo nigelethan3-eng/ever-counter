@@ -166,7 +166,8 @@ function visit(req, res) {
 
 function serveStatic(req, res) {
   let rel = decodeURIComponent(req.url.split('?')[0]);
-  if (rel === '/' || rel === '') rel = '/index.html';
+  if (rel === '/' || rel === '') rel = '/welcome.html';
+  if (rel === '/counter') rel = '/counter.html';
   const file = path.join(PUBLIC, path.normalize(rel).replace(/^(\.\.[/\\])+/, ''));
   if (!file.startsWith(PUBLIC)) {
     res.writeHead(403).end('Forbidden');
