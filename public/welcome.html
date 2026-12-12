@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Welcome, Traveller — EVER</title>
+<meta name="description" content="Tell us your first name, then enter the counter." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2346f2c0'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --ink: #05060a;
+    --text: #eaf2ff;
+    --dim: #7d8aa5;
+    --a: #46f2c0;
+    --b: #7c6cff;
+    --warn: #ff5fa2;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    display: grid; place-items: center;
+    padding: 28px 20px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .aurora { position: fixed; inset: -20%; z-index: 0; filter: blur(80px); opacity: .5; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; animation: float 22s ease-in-out infinite alternate; }
+  .b1 { width: 46vw; height: 46vw; left: 2%; top: 2%; background: radial-gradient(circle, #0fdca4, transparent 62%); }
+  .b2 { width: 52vw; height: 52vw; right: -4%; top: 20%; background: radial-gradient(circle, #6a4dff, transparent 62%); animation-delay: -7s; }
+  .b3 { width: 40vw; height: 40vw; left: 26%; bottom: -8%; background: radial-gradient(circle, #ff3f8e, transparent 62%); animation-delay: -13s; opacity: .6; }
+  @keyframes float {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    50%  { transform: translate3d(4vw,-5vh,0) scale(1.1); }
+    100% { transform: translate3d(-3vw,4vh,0) scale(.95); }
+  }
+  .grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(124,108,255,.14) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(124,108,255,.14) 1px, transparent 1px);
+    background-size: 62px 62px;
+    mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 70%);
+  }
+
+  .card {
+    position: relative; z-index: 1;
+    width: min(560px, 100%);
+    padding: clamp(24px, 5vw, 44px);
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(70,242,192,.06) inset;
+    text-align: center;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 10px; letter-spacing: .28em; text-transform: uppercase;
+    color: #b9c6e0; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04);
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--a);
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(70,242,192,.55); }
+    70% { box-shadow: 0 0 0 11px rgba(70,242,192,0); }
+    100% { box-shadow: 0 0 0 0 rgba(70,242,192,0); }
+  }
+
+  h1 {
+    margin: clamp(18px, 4vh, 30px) 0 10px;
+    font-size: clamp(26px, 5.6vw, 42px);
+    line-height: 1.12; letter-spacing: -.02em;
+    background: linear-gradient(180deg, #ffffff 10%, #a6ffe6 58%, #7c6cff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 26px rgba(70,242,192,.25));
+  }
+  .ask {
+    margin: 0 0 clamp(20px, 3.5vh, 30px);
+    font-size: clamp(14px, 3.4vw, 17px);
+    color: #b6c3da;
+  }
+
+  form { display: grid; gap: 14px; }
+  label {
+    display: block; text-align: left;
+    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 7px;
+  }
+  input {
+    width: 100%; padding: 15px 17px;
+    font: inherit; font-size: 18px; letter-spacing: .01em;
+    color: var(--text);
+    background: rgba(6,8,14,.72);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 13px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  input::placeholder { color: #4c5870; }
+  input:focus {
+    border-color: rgba(70,242,192,.6);
+    box-shadow: 0 0 0 4px rgba(70,242,192,.12);
+    background: rgba(6,10,16,.9);
+  }
+  input.bad { border-color: rgba(255,95,162,.75); animation: shake .35s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  button {
+    margin-top: 4px;
+    padding: 15px 20px;
+    font: inherit; font-size: 15px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: #04120d; cursor: pointer;
+    border: 0; border-radius: 13px;
+    background: linear-gradient(92deg, #46f2c0, #8ff9ff 45%, #7c6cff);
+    box-shadow: 0 12px 30px rgba(70,242,192,.22);
+    transition: transform .15s, box-shadow .2s, filter .2s;
+  }
+  button:hover { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(70,242,192,.32); }
+  button:active { transform: translateY(0); filter: brightness(.96); }
+
+  .error {
+    min-height: 18px; margin: 2px 0 0;
+    font-size: 13px; color: #ff9ac1; text-align: left;
+  }
+
+  .rule {
+    margin: clamp(18px, 3.5vh, 26px) 0 0;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,95,162,.3);
+    background: rgba(255,95,162,.07);
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    line-height: 1.6; text-transform: uppercase;
+    color: #ffb3d0; text-align: left;
+  }
+  .rule b { color: #fff; }
+
+  .foot {
+    margin-top: clamp(16px, 3vh, 24px);
+    font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #44506a;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  </div>
+  <div class="grid" aria-hidden="true"></div>
+
+  <main class="card">
+    <div class="tag"><span class="dot"></span>ever · entry</div>
+
+    <h1>Welcome, Traveller!</h1>
+    <p class="ask">Perhaps what may your first name be?</p>
+
+    <form id="form" novalidate>
+      <div>
+        <label for="name">First name</label>
+        <input id="name" name="name" type="text" autocomplete="given-name"
+               maxlength="30" placeholder="Type your first name" autofocus />
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit">Enter the site</button>
+    </form>
+
+    <p class="rule"><b>Real first names only.</b> Non-real names or trolls will be terminated and banned from my website if detected.</p>
+
+    <div class="foot">the counter waits inside</div>
+  </main>
+
+<script>
+(function () {
+  const form = document.getElementById('form');
+  const input = document.getElementById('name');
+  const error = document.getElementById('error');
+
+  const saved = (() => { try { return localStorage.getItem('ever_name') || ''; } catch { return ''; } })();
+  if (saved) input.value = saved;
+
+  function fail(msg) {
+    error.textContent = msg;
+    input.classList.remove('bad');
+    void input.offsetWidth;
+    input.classList.add('bad');
+    input.focus();
+  }
+
+  input.addEventListener('input', () => {
+    input.classList.remove('bad');
+    error.textContent = '';
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = input.value.trim().replace(/\s+/g, ' ');
+    if (!raw) { fail('Please type your first name.'); return; }
+    if (raw.length < 2) { fail('A first name needs at least 2 letters.'); return; }
+    if (!/^[A-Za-z][A-Za-z' .-]*$/.test(raw)) {
+      fail('Letters only, please. No numbers or symbols.');
+      return;
+    }
+    const name = raw.charAt(0).toUpperCase() + raw.slice(1);
+    try {
+      localStorage.setItem('ever_name', name);
+      sessionStorage.setItem('ever_entered', '1');
+    } catch {}
+    location.href = '/counter.html';
+  });
+})();
+</script>
+</body>
+</html>
