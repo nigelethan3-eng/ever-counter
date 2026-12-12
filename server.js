@@ -9,6 +9,53 @@ const PUBLIC = path.join(ROOT, 'public');
 const DATA = path.join(ROOT, 'data');
 const STORE = path.join(DATA, 'count.json');
 
+// Scheduled moments, in Philippine time (UTC+8).
+const MANILA = 'Asia/Manila';
+const SHOWCASE = { date: '2026-12-13', from: '17:00', to: '17:30', value: 48472728 };
+const GREETING = {
+  date: '2026-12-18',
+  text:
+    'HAPPY CHRISTMAS PARTY TO ALL YOUNG DOMINICAN STUDENTS AT THE ' +
+    '\u00b0pampanga Fiesta Angeles city Dominican school of Angeles city ' +
+    'foundation incorporated or just DSACFI',
+};
+
+// FAKE_NOW lets us test the schedule without waiting for the clock.
+function nowDate() {
+  return process.env.FAKE_NOW ? new Date(process.env.FAKE_NOW) : new Date();
+}
+
+function manilaClock(d) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: MANILA,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(d);
+  const get = (t) => (parts.find((p) => p.type === t) || {}).value;
+  return {
+    date: get('year') + '-' + get('month') + '-' + get('day'),
+    time: get('hour') + ':' + get('minute'),
+  };
+}
+
+function schedule(realTotal) {
+  const c = manilaClock(nowDate());
+  const showcase = c.date === SHOWCASE.date && c.time >= SHOWCASE.from && c.time < SHOWCASE.to;
+  const greeting = c.date === GREETING.date;
+  return {
+    showcase,
+    greeting,
+    greetingText: greeting ? GREETING.text : '',
+    displayTotal: showcase ? SHOWCASE.value : realTotal,
+    manilaDate: c.date,
+    manilaTime: c.time,
+  };
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -65,6 +112,12 @@ function stats() {
   };
 }
 
+// What the page shows: real stats plus any scheduled override.
+function payload() {
+  const s = stats();
+  return Object.assign({}, s, schedule(s.total));
+}
+
 function parseCookies(req) {
   const out = {};
   (req.headers.cookie || '').split(';').forEach((part) => {
@@ -97,7 +150,7 @@ function visit(req, res) {
     counted = true;
   }
 
-  const s = stats();
+  const s = payload();
   const body = JSON.stringify({
     ...s,
     counted,
@@ -140,7 +193,7 @@ http
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
       });
-      res.end(JSON.stringify(stats()));
+      res.end(JSON.stringify(payload()));
       return;
     }
     if (pathname === '/api/visit' && req.method === 'POST') {
