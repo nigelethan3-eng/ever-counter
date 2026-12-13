@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Owner menu — EVER</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffd166'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --ink: #05060a;
+    --text: #eaf2ff;
+    --dim: #7d8aa5;
+    --a: #46f2c0;
+    --b: #7c6cff;
+    --c: #ff5fa2;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--ink); color: var(--text);
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 26px 18px 70px;
+  }
+  .aurora { position: fixed; inset: -20%; z-index: 0; filter: blur(90px); opacity: .45; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+  .b1 { width: 46vw; height: 46vw; left: 0; top: 0; background: radial-gradient(circle, #0fdca4, transparent 62%); }
+  .b2 { width: 48vw; height: 48vw; right: 0; top: 18%; background: radial-gradient(circle, #6a4dff, transparent 62%); }
+  .b3 { width: 38vw; height: 38vw; left: 30%; bottom: -10%; background: radial-gradient(circle, #ff3f8e, transparent 62%); }
+  .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+  h1 {
+    margin: 0 0 6px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.02em;
+    background: linear-gradient(180deg, #fff 10%, #ffe9a8 60%, #ffd166 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin: 0 0 22px; color: var(--dim); font-size: 14px; }
+  a { color: #a6ffe6; }
+  .card {
+    margin: 0 0 16px; padding: 20px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    backdrop-filter: blur(12px);
+  }
+  .card h2 {
+    margin: 0 0 14px; font-size: 11px; letter-spacing: .26em;
+    text-transform: uppercase; color: #b9c6e0; font-weight: 600;
+  }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  label { display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin-bottom: 7px; }
+  input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea {
+    width: 100%; padding: 11px 13px; font: inherit; font-size: 14px;
+    color: var(--text); background: rgba(6,8,14,.75);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 11px; outline: none;
+  }
+  textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus { border-color: rgba(70,242,192,.6); box-shadow: 0 0 0 3px rgba(70,242,192,.12); }
+  button {
+    margin-top: 10px; padding: 11px 16px; font: inherit; font-size: 13px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    color: #05100c; border: 0; border-radius: 11px;
+    background: linear-gradient(92deg, var(--a), #8ff9ff 50%, var(--b));
+  }
+  button.ghost { color: #cfe0ff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); }
+  button.danger { color: #fff; background: linear-gradient(92deg, #ff5fa2, #b02a63); }
+  button:hover { filter: brightness(1.06); }
+  .row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+  .row button { margin-top: 0; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat { flex: 1 1 130px; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.04); }
+  .stat .k { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .stat .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .modes label {
+    display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 9px 13px;
+    font-size: 11px; letter-spacing: .12em; color: #cfe0ff;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+    background: rgba(255,255,255,.04); cursor: pointer; text-transform: uppercase;
+  }
+  .modes input { accent-color: var(--a); }
+  .note { margin: 10px 0 0; font-size: 12px; color: #98a6c2; line-height: 1.6; }
+  .msg { min-height: 18px; margin: 8px 0 0; font-size: 13px; color: #ffb3d0; }
+  .msg.ok { color: #a6ffe6; }
+  .photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+  .photo { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
+  .photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .photo .cap { padding: 7px 9px; font-size: 11px; color: var(--dim); word-break: break-word; }
+  .photo button { margin: 0 9px 9px; padding: 6px 10px; font-size: 10px; }
+  .hidden { display: none !important; }
+  .chk { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; letter-spacing: .08em; color: #cfe0ff; text-transform: uppercase; }
+  .chk input { accent-color: var(--a); }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  </div>
+
+  <div class="wrap">
+    <h1>Owner menu</h1>
+    <p class="sub">Private controls for the counter. <a href="/counter">Open the counter</a></p>
+
+    <section class="card" id="loginCard">
+      <h2>Owner login</h2>
+      <div class="grid2">
+        <div>
+          <label for="key">Owner key</label>
+          <input id="key" type="password" autocomplete="current-password" placeholder="Type your owner key" />
+          <button id="loginBtn">Unlock</button>
+          <p class="msg" id="loginMsg" role="alert"></p>
+          <p class="note">The key comes from the <b>OWNER_KEY</b> setting of the server. The default key is <b>dsacfi-owner-2026</b>. Change it before you share the site.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="dash" class="hidden">
+      <section class="card">
+        <h2>Live numbers</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">real total</div><div class="v" id="sTotal">–</div></div>
+          <div class="stat"><div class="k">today</div><div class="v" id="sToday">–</div></div>
+          <div class="stat"><div class="k">best day</div><div class="v" id="sPeak">–</div></div>
+          <div class="stat"><div class="k">manila time</div><div class="v" id="sClock" style="font-size:15px">–</div></div>
+        </div>
+        <p class="note">Showcase moment: <b>13 Dec 2026, 17:00 to 17:30</b>, shows <b>48,472,728</b>. Party greeting: <b>18 Dec 2026</b>.</p>
+      </section>
+
+      <section class="card">
+        <h2>Number control</h2>
+        <div class="modes" id="modes">
+          <label><input type="radio" name="mode" value="auto" /> Auto (schedule)</label>
+          <label><input type="radio" name="mode" value="force" /> Force big number</label>
+          <label><input type="radio" name="mode" value="hide" /> Hide the show</label>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <div>
+            <label for="count">Fixed number (blank = real total)</label>
+            <input id="count" type="number" min="0" step="1" placeholder="e.g. 48472728" />
+            <div class="row">
+              <button id="saveCount">Save number</button>
+              <button class="ghost" id="clearCount">Use real total</button>
+            </div>
+          </div>
+          <div>
+            <label>Quick actions</label>
+            <div class="row">
+              <button class="ghost" id="setBig">Set 48,472,728</button>
+              <button class="danger" id="zero">Reset counter to 0</button>
+            </div>
+            <p class="note">Reset keeps the record of seen browsers. Add "clear seen" so every browser counts again.</p>
+          </div>
+        </div>
+        <p class="msg" id="countMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Page text</h2>
+        <div class="grid2">
+          <div>
+            <label for="banner">Extra banner line (shows any day)</label>
+            <input id="banner" type="text" maxlength="300" placeholder="e.g. Free pizza in the field trip" />
+          </div>
+          <div>
+            <label>Toggles</label>
+            <label class="chk"><input type="checkbox" id="chart" /> Show the 14-day chart</label>
+            <button id="saveText">Save page text</button>
+          </div>
+        </div>
+        <p class="msg" id="textMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Party greeting</h2>
+        <div class="grid2">
+          <div>
+            <label for="greetDate">Date (Manila time)</label>
+            <input id="greetDate" type="date" />
+            <div class="row">
+              <button class="ghost" id="resetGreetDate">Use 18 Dec</button>
+            </div>
+          </div>
+          <div>
+            <label for="greetText">Greeting text</label>
+            <textarea id="greetText" maxlength="400"></textarea>
+            <div class="row">
+              <button id="saveGreet">Save greeting</button>
+              <button class="ghost" id="resetGreetText">Default text</button>
+            </div>
+          </div>
+        </div>
+        <p class="note">On the greeting date the text goes in the page title too, and "Best field trip photos" shows under the counter.</p>
+        <p class="msg" id="greetMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Best field trip photos</h2>
+        <div class="grid2">
+          <div>
+            <label for="photo">Photo file (JPG, PNG, WEBP, GIF · 12 MB max)</label>
+            <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="font-size:13px;color:#cfe0ff" />
+            <label for="caption" style="margin-top:12px">Caption (optional)</label>
+            <input id="caption" type="text" maxlength="120" placeholder="e.g. Zoo trip, 2026" />
+            <button id="uploadBtn">Upload photo</button>
+            <p class="msg" id="photoMsg"></p>
+          </div>
+          <div>
+            <p class="note" style="margin-top:0">Photos show on the party day under the greeting. Delete any photo here.</p>
+            <div class="photo-list" id="photoList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Session</h2>
+        <button class="ghost" id="logoutBtn">Lock the owner menu</button>
+      </section>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  let state = null;
+
+  function msg(el, text, ok) {
+    el.textContent = text;
+    el.classList.toggle('ok', !!ok);
+  }
+
+  async function api(path, opts) {
+    const res = await fetch(path, Object.assign({ cache: 'no-store' }, opts || {}));
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (!res.ok) throw new Error(data.error || 'Request failed.');
+    return data;
+  }
+
+  function fill() {
+    if (!state) return;
+    const o = state.overrides;
+    $('sTotal').textContent = fmt(state.stats.total);
+    $('sToday').textContent = fmt(state.stats.today);
+    $('sPeak').textContent = fmt(state.stats.peak);
+    $('sClock').textContent = state.schedule.date + ' ' + state.schedule.time;
+    document.querySelectorAll('input[name="mode"]').forEach((r) => {
+      r.checked = r.value === o.mode;
+    });
+    $('count').value = typeof o.count === 'number' ? o.count : '';
+    $('banner').value = o.banner || '';
+    $('chart').checked = o.chart !== false;
+    $('greetDate').value = o.greetDate || state.defaultGreetingDate;
+    $('greetText').value = o.greetText || state.defaultGreetingText;
+    drawPhotos();
+  }
+
+  function drawPhotos() {
+    const list = $('photoList');
+    list.innerHTML = '';
+    if (!state || !state.photos.length) {
+      list.innerHTML = '<p class="note">No photos yet. Add the field trip photos above.</p>';
+      return;
+    }
+    state.photos.forEach((p) => {
+      const fig = document.createElement('figure');
+      fig.className = 'photo';
+      const img = document.createElement('img');
+      img.src = '/photos/' + encodeURIComponent(p.file);
+      img.alt = p.caption || 'Field trip photo';
+      const cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.textContent = p.caption || 'No caption';
+      const del = document.createElement('button');
+      del.className = 'danger';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        if (!confirm('Delete this photo?')) return;
+        try {
+          const r = await api('/api/owner/photo/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: p.id }),
+          });
+          state.photos = r.photos;
+          drawPhotos();
+          msg($('photoMsg'), 'Photo deleted.', true);
+        } catch (e) { msg($('photoMsg'), e.message); }
+      };
+      fig.append(img, cap, del);
+      list.appendChild(fig);
+    });
+  }
+
+  async function loadState() {
+    try {
+      state = await api('/api/owner/state');
+      $('loginCard').classList.add('hidden');
+      $('dash').classList.remove('hidden');
+      fill();
+    } catch {
+      $('loginCard').classList.remove('hidden');
+      $('dash').classList.add('hidden');
+    }
+  }
+
+  $('loginBtn').onclick = async () => {
+    const key = $('key').value;
+    if (!key) { msg($('loginMsg'), 'Type the owner key first.'); return; }
+    try {
+      await api('/api/owner/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
+      });
+      $('key').value = '';
+      msg($('loginMsg'), '');
+      await loadState();
+    } catch (e) { msg($('loginMsg'), e.message); }
+  };
+  $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+  async function save(partial, msgEl, okText) {
+    try {
+      const r = await api('/api/owner/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(partial),
+      });
+      state.overrides = r.overrides;
+      fill();
+      msg(msgEl, okText, true);
+    } catch (e) { msg(msgEl, e.message); }
+  }
+
+  $('modes').addEventListener('change', (e) => {
+    if (e.target.name === 'mode') save({ mode: e.target.value }, $('countMsg'), 'Mode saved.');
+  });
+
+  $('saveCount').onclick = () => {
+    const raw = $('count').value.trim();
+    save({ count: raw === '' ? null : Number(raw) }, $('countMsg'), 'Number saved.');
+  };
+  $('clearCount').onclick = () => save({ count: null }, $('countMsg'), 'Showing the real total.');
+  $('setBig').onclick = () => save({ count: state.showcaseValue, mode: 'force' }, $('countMsg'), 'Big number is on.');
+  $('zero').onclick = async () => {
+    if (!confirm('Reset the real total to 0? This cannot be undone.')) return;
+    const clearSeen = confirm('Also clear the seen browsers, so everyone counts again? Press Cancel to keep them.');
+    try {
+      const r = await api('/api/owner/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ total: 0, clearSeen }),
+      });
+      state.stats = r.stats;
+      fill();
+      msg($('countMsg'), 'Counter reset to 0.', true);
+    } catch (e) { msg($('countMsg'), e.message); }
+  };
+
+  $('saveText').onclick = () =>
+    save({ banner: $('banner').value, chart: $('chart').checked }, $('textMsg'), 'Page text saved.');
+
+  $('saveGreet').onclick = () =>
+    save({
+      greetDate: $('greetDate').value === state.defaultGreetingDate ? '' : $('greetDate').value,
+      greetText: $('greetText').value,
+    }, $('greetMsg'), 'Greeting saved.');
+  $('resetGreetDate').onclick = () => {
+    $('greetDate').value = state.defaultGreetingDate;
+    save({ greetDate: '' }, $('greetMsg'), 'Greeting date is back to 18 Dec.');
+  };
+  $('resetGreetText').onclick = () => {
+    $('greetText').value = state.defaultGreetingText;
+    save({ greetText: '' }, $('greetMsg'), 'Default greeting text is back.');
+  };
+
+  $('uploadBtn').onclick = async () => {
+    const file = $('photo').files[0];
+    if (!file) { msg($('photoMsg'), 'Pick a photo file first.'); return; }
+    try {
+      const r = await api('/api/owner/photo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': file.type,
+          'X-Caption': encodeURIComponent($('caption').value.trim()),
+        },
+        body: file,
+      });
+      state.photos = r.photos;
+      $('photo').value = '';
+      $('caption').value = '';
+      drawPhotos();
+      msg($('photoMsg'), 'Photo added.', true);
+    } catch (e) { msg($('photoMsg'), e.message); }
+  };
+
+  $('logoutBtn').onclick = async () => {
+    try { await api('/api/owner/logout', { method: 'POST' }); } catch {}
+    state = null;
+    $('dash').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+  };
+
+  loadState();
+})();
+</script>
+</body>
+</html>
