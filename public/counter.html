@@ -201,6 +201,31 @@
   }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+  /* ---------- field trip photos ---------- */
+  .trip { margin: clamp(26px, 5vh, 48px) auto 0; max-width: 1000px; }
+  .trip[hidden] { display: none; }
+  .trip h2 {
+    margin: 0 0 16px; font-size: clamp(12px, 2.4vw, 15px);
+    letter-spacing: .28em; text-transform: uppercase; font-weight: 600;
+    color: #b9c6e0;
+  }
+  .trip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .shot {
+    margin: 0; overflow: hidden; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+    text-align: left;
+  }
+  .shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .shot figcaption { padding: 9px 12px; font-size: 12px; color: var(--dim); }
+  .trip .empty {
+    margin: 0; padding: 18px; border-radius: 14px;
+    border: 1px dashed rgba(255,255,255,.16);
+    font-size: 13px; color: var(--dim);
+  }
+  body.gallery { overflow-y: auto; }
+  body.gallery main { height: auto; min-height: 100%; padding: clamp(26px, 6vh, 64px) 24px; }
+
   @media (max-width: 520px) {
     .col { width: .62em; }
     .card { min-width: 104px; padding: 10px 13px; }
@@ -239,6 +264,11 @@
 
       <div class="spark" id="spark" aria-hidden="true"></div>
       <div class="foot">last 14 days</div>
+
+      <section class="trip" id="trip" hidden aria-label="Best field trip photos">
+        <h2>Best field trip photos</h2>
+        <div class="trip-grid" id="tripGrid"></div>
+      </section>
     </div>
   </main>
 
@@ -343,10 +373,56 @@
       banner.textContent = s.greetingText;
       banner.hidden = false;
       document.title = s.greetingText;
+    } else if (s.banner) {
+      banner.textContent = s.banner;
+      banner.hidden = false;
+      document.title = 'EVER — a counter of everyone who came';
     } else {
       banner.hidden = true;
       document.title = 'EVER — a counter of everyone who came';
     }
+
+    document.getElementById('spark').style.display = s.chart === false ? 'none' : '';
+    document.querySelector('.foot').style.display = s.chart === false ? 'none' : '';
+    loadTrip(!!s.greeting);
+  }
+
+  /* ---------------- field trip photos ---------------- */
+  let tripLoaded = false;
+  async function loadTrip(on) {
+    const section = document.getElementById('trip');
+    section.hidden = !on;
+    document.body.classList.toggle('gallery', on);
+    if (!on || tripLoaded) return;
+    tripLoaded = true;
+    const grid = document.getElementById('tripGrid');
+    try {
+      const data = await (await fetch('/api/photos', { cache: 'no-store' })).json();
+      const list = (data && data.photos) || [];
+      grid.innerHTML = '';
+      if (!list.length) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'The photos land here on the party day.';
+        grid.appendChild(p);
+        return;
+      }
+      list.forEach((photo) => {
+        const fig = document.createElement('figure');
+        fig.className = 'shot';
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = photo.caption || 'Field trip photo';
+        img.loading = 'lazy';
+        fig.appendChild(img);
+        if (photo.caption) {
+          const cap = document.createElement('figcaption');
+          cap.textContent = photo.caption;
+          fig.appendChild(cap);
+        }
+        grid.appendChild(fig);
+      });
+    } catch {}
   }
 
   function updateOdometer(value) {
